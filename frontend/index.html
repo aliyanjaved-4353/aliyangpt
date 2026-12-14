@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AliyanGPT — AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile/Tablet Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar: Conversation History -->
+    <aside class="sidebar" id="sidebar" aria-label="Conversation history">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z" />
+            </svg>
+          </div>
+          <span class="brand-name">AliyanGPT</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn sidebar-close-btn"
+          id="sidebarCloseBtn"
+          aria-label="Close sidebar"
+          title="Close sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" class="new-chat-btn" id="newChatBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-label">Previous Conversations</div>
+        <nav class="conversation-list" id="conversationList" aria-label="Saved chats"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="apiStatusPill" title="Backend AI connection status">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span class="status-text" id="apiStatusText">Checking AI status...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn"
+            id="sidebarToggleBtn"
+            aria-label="Toggle sidebar"
+            title="Toggle sidebar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <span class="topbar-title" id="chatTitle">AliyanGPT</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button
+            type="button"
+            class="topbar-action-btn"
+            id="clearChatBtn"
+            title="Clear current chat"
+            disabled
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+            <span>Clear Chat</span>
+          </button>
+
+          <button
+            type="button"
+            class="topbar-action-btn topbar-new-btn"
+            id="headerNewChatBtn"
+            title="Start a new chat"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New Chat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Stage: switches smoothly between Welcome Screen and Chat Thread -->
+      <section class="chat-stage is-welcome" id="chatStage">
+        <!-- Scrollable Messages Container -->
+        <div class="messages-viewport" id="messagesViewport">
+          <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
+        </div>
+
+        <!-- Centered Welcome Hero -->
+        <div class="welcome-hero" id="welcomeHero">
+          <div class="welcome-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z" />
+            </svg>
+          </div>
+          <h1 class="welcome-heading">Welcome to AliyanGPT</h1>
+          <p class="welcome-subheading">How can I help you?</p>
+        </div>
+
+        <!-- Composer Dock (directly under Welcome Hero on Welcome Screen, docked at bottom in Chat) -->
+        <div class="composer-dock" id="composerDock">
+          <div class="validation-banner" id="validationBanner" role="alert" hidden></div>
+
+          <form class="composer-form" id="chatForm" novalidate>
+            <label for="messageInput" class="sr-only">Message AliyanGPT</label>
+            <textarea
+              id="messageInput"
+              class="composer-input"
+              placeholder="Ask anything..."
+              rows="1"
+              maxlength="32000"
+              autocomplete="off"
+            ></textarea>
+            <button
+              type="submit"
+              class="send-btn"
+              id="sendBtn"
+              aria-label="Send message"
+              title="Send message"
+            >
+              <span class="send-btn-text">Send</span>
+              <svg class="send-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+
+          <p class="composer-hint">
+            Press <kbd>Enter</kbd> to send &bull; <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
